@@ -1,5 +1,5 @@
 
-let ws, reconnectTimer;
+let ws, reconnectTimer, heartbeatTimer, reconnectDelay = 1000;
 
 function setConnectionStatus(online) {
     const dot = document.getElementById('wsDot');
@@ -10,17 +10,29 @@ function setConnectionStatus(online) {
 
 function startWS() {
     clearTimeout(reconnectTimer);
+    clearInterval(heartbeatTimer);
     setConnectionStatus(false);
 
     ws = new WebSocket('ws://' + location.hostname + ':81/');
-    ws.onopen = () => setConnectionStatus(true);
-    
+    ws.onopen = () => {
+        reconnectDelay = 1000;
+        setConnectionStatus(true);
+        // The controller drops clients that go quiet, so say we are here.
+        heartbeatTimer = setInterval(() => {
+            if (ws && ws.readyState === 1) ws.send('hb');
+        }, 15000);
+    };
+
     ws.onclose = ws.onerror = () => {
         setConnectionStatus(false);
+        clearInterval(heartbeatTimer);
         clearTimeout(reconnectTimer);
-        reconnectTimer = setTimeout(startWS, 1000)
+        // Back off instead of hammering a controller that may be restarting.
+        reconnectTimer = setTimeout(startWS, reconnectDelay);
+        reconnectDelay = Math.min(reconnectDelay * 2, 15000);
     };
-    ws.onmessage = e => updateDashboard(JSON.parse(e.data))
+
+    ws.onmessage = e => updateDashboard(JSON.parse(e.data));
 }
 
 function updateDashboard(d) {
@@ -81,6 +93,10 @@ function updateDashboard(d) {
 function sendCommand(command) {
     fetch('/api/command?cmd=' + encodeURIComponent(command), { method: 'POST' })
         .then(response => {
+            if (response.status === 401) {
+                location.href = '/login';
+                throw new Error('login required');
+            }
             if (!response.ok) throw new Error('Command failed');
             return response.json();
         })

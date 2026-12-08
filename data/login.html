@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>دخول الأدمن | Smart Home</title>
+	<style>
+		:root { color-scheme: dark; }
+		* { box-sizing: border-box; }
+		body {
+			margin: 0; min-height: 100vh; display: grid; place-items: center;
+			background: #0f172a; color: #e2e8f0;
+			font-family: system-ui, "Segoe UI", Tahoma, sans-serif; padding: 24px;
+		}
+		.card {
+			width: 100%; max-width: 380px; background: #16213a; border: 1px solid #26324b;
+			border-radius: 16px; padding: 28px 24px;
+		}
+		h1 { margin: 0 0 6px; font-size: 22px; }
+		.sub { margin: 0 0 20px; color: #93a2bd; font-size: 14px; line-height: 1.6; }
+		label { display: block; margin-bottom: 8px; font-size: 14px; color: #c7d2e4; }
+		input {
+			width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #33415c;
+			background: #0f172a; color: #e2e8f0; font-size: 16px;
+		}
+		input:focus { outline: 2px solid #3b82f6; outline-offset: 1px; }
+		button {
+			width: 100%; margin-top: 18px; padding: 12px 14px; border: 0; border-radius: 10px;
+			background: #2563eb; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer;
+		}
+		button:hover { background: #1d4ed8; }
+		.error {
+			margin-bottom: 16px; padding: 10px 12px; border-radius: 10px;
+			background: #451a1a; border: 1px solid #7f1d1d; color: #fecaca; font-size: 14px;
+		}
+		.hint { margin: 18px 0 0; font-size: 13px; text-align: center; }
+		.hint a { color: #93c5fd; }
+	</style>
+</head>
+<body>
+	<main class="card">
+		<h1>دخول الأدمن</h1>
+		<p class="sub">مطلوب لتعديل قائمة حجب الإعلانات، وتشغيل الريلاي والمراوح، ورفع تحديث للـfirmware.</p>
+		<div class="error" id="error" hidden></div>
+		<form method="post" action="/api/login">
+			<label for="password">كلمة المرور</label>
+			<input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+			<button type="submit">دخول</button>
+		</form>
+		<p class="hint"><a href="/">رجوع للوحة التحكم</a></p>
+	</main>
+	<script>
+		const code = new URLSearchParams(location.search).get('e');
+		const box = document.getElementById('error');
+		const messages = {
+			'1': 'كلمة المرور غير صحيحة.',
+			'locked': 'محاولات كثيرة. انتظر دقيقة وحاول مرة أخرى.',
+			'2': 'عدد الجلسات مكتمل. أغلق متصفحًا آخر ثم حاول.',
+		};
+		if (messages[code]) { box.textContent = messages[code]; box.hidden = false; }
+	</script>
+</body>
+</html>

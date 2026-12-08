@@ -3,6 +3,7 @@ const byId = id => document.getElementById(id);
 async function refresh() {
 	try {
 		const r = await fetch('/api/adblock/stats', { cache: 'no-store' });
+		if (r.status === 401) { location.href = '/login'; return; }
 		if (!r.ok) throw Error();
 
 		const d = await r.json();
@@ -36,6 +37,7 @@ async function refresh() {
 async function refreshHistory() {
 	try {
 		const r = await fetch('/api/adblock/history', { cache: 'no-store' });
+		if (r.status === 401) { location.href = '/login'; return; }
 		if (!r.ok) throw Error();
 		const d = await r.json();
 		const ul = byId('history');
@@ -66,6 +68,7 @@ async function removeDomain(domain) {
 		headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
 		body,
 	});
+	if (r.status === 401) { location.href = '/login'; return; }
 	byId('message').textContent = r.ok ? 'Domain removed' : await r.text();
 	refresh();
 }
@@ -79,12 +82,20 @@ byId('add').addEventListener('submit', async e => {
 		headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
 		body,
 	});
+	if (r.status === 401) { location.href = '/login'; return; }
 	byId('message').textContent = await r.text();
 	if (r.ok) input.value = '';
 	refresh();
 });
 
-refresh();
-refreshHistory();
-setInterval(refresh, 2500);
-setInterval(refreshHistory, 15000);
+// Polling is cheap for the browser but not for the controller: keep it slow
+// and stop entirely while the tab is in the background.
+function refreshAll() {
+	refresh();
+	refreshHistory();
+}
+
+refreshAll();
+setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+setInterval(() => { if (!document.hidden) refreshHistory(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAll(); });

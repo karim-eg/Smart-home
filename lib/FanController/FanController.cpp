@@ -1,6 +1,5 @@
 #include "FanController.h"
 #include <IRremote.hpp>
-#include <SD.h>
 #include "Config.h"
 #include "StorageManager.h"
 
@@ -23,7 +22,11 @@ constexpr char SETTINGS_PATH[] = "/fan.json";
 }
 
 void FanController::begin() {
-  File settings = storage.sdReady() ? SD.open(SETTINGS_PATH, "r") : File();
+  // The setting lives on the SD card when one is present, otherwise in
+  // LittleFS. Both are optional at runtime: a read failure just means the
+  // saved value is unknown and the fan is left alone.
+  fs::FS& fs = storage.persistFs();
+  File settings = fs.open(SETTINGS_PATH, "r");
   if (settings) {
     String value = settings.readString();
     settings.close();
@@ -44,8 +47,8 @@ bool FanController::setAutoStartEnabled(bool enabled) {
 }
 
 bool FanController::saveSetting() const {
-  if (!storage.sdReady()) return false;
-  File settings = SD.open(SETTINGS_PATH, "w");
+  fs::FS& fs = storage.persistFs();
+  File settings = fs.open(SETTINGS_PATH, "w");
   if (!settings) return false;
   settings.printf("{\"autoStart\":%s}", _autoStartEnabled ? "true" : "false");
   settings.flush();

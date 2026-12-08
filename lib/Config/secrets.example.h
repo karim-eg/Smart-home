@@ -1,9 +1,10 @@
+// Copy this file to lib/Config/secrets.h (git-ignored) and fill it in.
+// Nothing here is committed; keep it that way.
+
 const char* WIFI_SSID     = "YOUR_WIFI_SSID";
 const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
 
-#define MQTT_BROKER_HOST "YOUR_MQTT_BROKER_HOST"
-#define MQTT_BROKER_PORT 8883
-#define MQTT_USERNAME "YOUR_MQTT_USERNAME"
-#define MQTT_PASSWORD "YOUR_MQTT_PASSWORD"
-#define MQTT_CLIENT_ID "YOUR_MQTT_CLIENT_ID"
-#define MQTT_TOPIC_PREFIX "YOUR_MQTT_TOPIC_PREFIX"
+// Admin login for the ad blocker, firmware upload and every other write.
+// Generate the two lines below with:  python3 tools/hash_password.py
+const char* ADMIN_PASSWORD_SALT = "pick-any-random-text";
+const char* ADMIN_PASSWORD_HASH = "64-hex-characters-printed-by-the-script";
