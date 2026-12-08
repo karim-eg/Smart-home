@@ -158,7 +158,6 @@ Before deployment:
 
 ## Future Extensions
 
-- MQTT or another broker integration
 - Home Assistant discovery and integration
 - OTA update and signed firmware packages
 - Centralized logging and metrics
